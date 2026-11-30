@@ -29,13 +29,25 @@ uv sync --locked
 # the Claude Code config volume, so this is a no-op after the first run.
 skills_plugin=mattpocock-skills@claude-plugins-official
 skills_version=1.3.1
-if ! claude plugin marketplace list | grep -q 'claude-plugins-official'; then
+plugin_version() {
+  claude plugin list --json | python3 -c '
+import json, sys
+wanted = sys.argv[1]
+print(next((p["version"] for p in json.load(sys.stdin) if p["id"] == wanted), ""))
+' "$skills_plugin"
+}
+marketplaces=$(claude plugin marketplace list)
+if ! grep -qF 'claude-plugins-official' <<<"$marketplaces"; then
   claude plugin marketplace add anthropics/claude-plugins-official
 fi
-if ! claude plugin list | grep -q "$skills_plugin"; then
+if [ -z "$(plugin_version)" ]; then
   claude plugin install "$skills_plugin" --scope user
 fi
-installed=$(claude plugin list | grep -A1 "$skills_plugin" | awk '/Version:/ {print $2}')
+installed=$(plugin_version)
 if [ "$installed" != "$skills_version" ]; then
-  echo "post-create: $skills_plugin is at version ${installed:-unknown}, expected $skills_version; update skills_version here if the change is intended." >&2
+  # The install command takes no version, so a new upstream release fails here
+  # loudly instead of silently changing the skills agents rely on.
+  echo "post-create: $skills_plugin is at version ${installed:-none}, expected $skills_version. Review the release, then update skills_version here." >&2
+  exit 1
 fi
+echo "post-create: $skills_plugin $installed installed (check: claude plugin details $skills_plugin)."

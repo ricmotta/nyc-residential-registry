@@ -74,6 +74,33 @@ uv run dbt deps --profiles-dir .
 uv run dbt debug --profiles-dir .
 ```
 
+## Coding container
+
+Coding sessions (an agent implementing tickets) run in a dev container that sees only
+this repository (ADR 0011). The Holdout Scenarios repository, the host's credentials,
+the host's `~/.claude` folder and the host's Docker are not available inside it.
+
+1. On the host, put the fine-grained token scoped to this repository (#29) in
+   `NYC_REGISTRY_GH_TOKEN` (a dedicated name, so a broader `GH_TOKEN` is never passed
+   in by mistake). Never commit it.
+2. Start the local environment on the host: `docker compose up -d`.
+3. Start the container and open a shell in it with the devcontainer CLI:
+
+       npx @devcontainers/cli up --workspace-folder .
+       npx @devcontainers/cli exec --workspace-folder . bash
+
+4. Inside the container, run `bash .devcontainer/verify-isolation.sh`. It must pass
+   before any coding session starts. Then start Claude Code with `claude`; its login
+   is kept in a Docker volume, not on the host.
+
+Only the CLI is supported for now: VS Code's "Reopen in Container" opens channels back
+to the host (credential helper, IPC sockets) that the isolation check rejects.
+
+Inside the container the services are reached through `host.docker.internal`, with
+ports read from `.env` (`.devcontainer/container-env.sh`); confirmed on Docker Desktop
+for Windows. The evaluator and scenario-author sessions run on the host, in the
+Holdout Scenarios repository.
+
 ## Status
 
 Phase 1: local infrastructure and one official Source end to end. See the [Phase 1 spec](https://github.com/ricmotta/nyc-residential-registry/issues/8).

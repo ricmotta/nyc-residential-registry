@@ -23,3 +23,31 @@ else
 fi
 
 uv sync --locked
+
+# Agent skills (AGENTS.md requires mattpocock-skills:code-review for self-review).
+# Installed from the marketplace, never copied from the host's ~/.claude; kept in
+# the Claude Code config volume, so this is a no-op after the first run.
+skills_plugin=mattpocock-skills@claude-plugins-official
+skills_version=1.3.1
+plugin_version() {
+  claude plugin list --json | python3 -c '
+import json, sys
+wanted = sys.argv[1]
+print(next((p["version"] for p in json.load(sys.stdin) if p["id"] == wanted), ""))
+' "$skills_plugin"
+}
+marketplaces=$(claude plugin marketplace list)
+if ! grep -qF 'claude-plugins-official' <<<"$marketplaces"; then
+  claude plugin marketplace add anthropics/claude-plugins-official
+fi
+if [ -z "$(plugin_version)" ]; then
+  claude plugin install "$skills_plugin" --scope user
+fi
+installed=$(plugin_version)
+if [ "$installed" != "$skills_version" ]; then
+  # The install command takes no version, so a new upstream release fails here
+  # loudly instead of silently changing the skills agents rely on.
+  echo "post-create: $skills_plugin is at version ${installed:-none}, expected $skills_version. Review the release, then update skills_version here." >&2
+  exit 1
+fi
+echo "post-create: $skills_plugin $installed installed (check: claude plugin details $skills_plugin)."

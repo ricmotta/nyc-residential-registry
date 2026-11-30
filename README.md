@@ -91,7 +91,9 @@ the host's `~/.claude` folder and the host's Docker are not available inside it.
 
 4. Inside the container, run `bash .devcontainer/verify-isolation.sh`. It must pass
    before any coding session starts. Then start Claude Code with `claude`; its login
-   is kept in a Docker volume, not on the host.
+   is kept in a Docker volume, not on the host. The agent skills plugin
+   (`mattpocock-skills`, needed for the self-review in AGENTS.md) is installed there by
+   `.devcontainer/post-create.sh` from the plugin marketplace, never copied from the host.
 
 Only the CLI is supported for now: VS Code's "Reopen in Container" opens channels back
 to the host (credential helper, IPC sockets) that the isolation check rejects.

@@ -1,0 +1,27 @@
+{
+  // Coding sessions run in this container (ADR 0011). It mounts only this
+  // repository: no host Docker socket, no privileged mode, no host home,
+  // no host credentials. Run .devcontainer/verify-isolation.sh after start.
+  "name": "nyc-registry-coding",
+  "build": { "dockerfile": "Dockerfile" },
+  "workspaceFolder": "/workspaces/nyc-residential-registry",
+  "mounts": [
+    // Claude Code login and settings live in a Docker volume, not on the host.
+    "source=nyc-registry-claude-config,target=/home/vscode/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // Keep the Linux virtualenv out of the mounted repository.
+    "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venv",
+    // The local environment runs on the host (docker compose).
+    "POSTGRES_HOST": "host.docker.internal",
+    "S3_ENDPOINT_URL": "http://host.docker.internal:8333",
+    "AIRFLOW_URL": "http://host.docker.internal:8080"
+  },
+  "remoteEnv": {
+    // Fine-grained token scoped to this repository only (#29).
+    "GH_TOKEN": "${localEnv:GH_TOKEN}",
+    "SSH_AUTH_SOCK": ""
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}

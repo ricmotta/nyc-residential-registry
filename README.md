@@ -74,6 +74,35 @@ uv run dbt deps --profiles-dir .
 uv run dbt debug --profiles-dir .
 ```
 
+## Coding container
+
+Coding sessions (an agent implementing tickets) run in a dev container that sees only
+this repository (ADR 0011). The Holdout Scenarios repository, the host's credentials
+and the host's `~/.claude` folder are not available inside it.
+
+1. Put the fine-grained token scoped to this repository (#29) in `GH_TOKEN` on the
+   host, in the terminal that starts the container. Never commit it.
+2. Start the local environment on the host: `docker compose up -d`.
+3. Start the container, either with VS Code ("Dev Containers: Reopen in Container")
+   or with the CLI:
+
+       npx @devcontainers/cli up --workspace-folder .
+       npx @devcontainers/cli exec --workspace-folder . bash
+
+4. Inside the container, run `bash .devcontainer/verify-isolation.sh`. It must pass
+   before any coding session starts. Then log in to Claude Code with `claude`; the
+   login is kept in a Docker volume, not on the host.
+
+With VS Code, turn off its host forwarding first (user settings):
+`"dev.containers.copyGitConfig": false` and
+`"dev.containers.gitCredentialHelperConfigLocation": "none"`. The isolation check
+fails if a host credential helper or SSH agent still gets through.
+
+Inside the container the services are reached through `host.docker.internal`; the
+container sets `POSTGRES_HOST`, `S3_ENDPOINT_URL` and `AIRFLOW_URL` for that. The
+evaluator and scenario-author sessions run on the host, in the Holdout Scenarios
+repository.
+
 ## Status
 
 Phase 1: local infrastructure and one official Source end to end. See the [Phase 1 spec](https://github.com/ricmotta/nyc-residential-registry/issues/8).

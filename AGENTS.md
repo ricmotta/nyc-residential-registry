@@ -27,6 +27,8 @@ Enable the pre-push hook once per clone with `git config core.hooksPath .githook
 
 Local environment (Docker, see README): `docker compose up -d`, then `uv run python -m nyc_registry.smoke` must exit 0. Settings always come from environment variables (`.env`, copied from `.env.example`); never hard-code endpoints or credentials, and reach object storage only through the S3 API (ADR 0002).
 
+Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README). Run `bash .devcontainer/verify-isolation.sh` there first; if it fails, stop and report it instead of working outside the container. `gh` and `git` use only the scoped `GH_TOKEN`; never ask for or fall back to the owner's login. Evaluator and scenario-author sessions run on the host.
+
 ## Conventions
 
 - One branch and one PR per ticket. Never push to `main`.

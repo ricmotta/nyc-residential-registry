@@ -8,6 +8,7 @@ issues, PRs and docs. The conversation with the owner may be in another language
 ## Before you start
 
 Read the ticket, `GLOSSARY.md` and the ADRs in `docs/adr/` that touch your area.
+Technical acronyms and tools are explained in `docs/terms.md`; when a PR introduces a new one, add it there in the same PR.
 Use the glossary's terms.
 
 ## Checks

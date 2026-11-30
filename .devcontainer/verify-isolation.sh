@@ -100,12 +100,16 @@ else
   if ! out=$(gh repo view "$repo_slug" --json name 2>&1); then
     fail "gh cannot reach ${repo_slug}: ${out}"
   fi
-  if ! repos=$(gh api --paginate user/repos --jq '.[].full_name' 2>&1); then
-    fail "cannot list the token's repositories: ${repos}"
-  elif [ "$repos" != "$repo_slug" ]; then
-    fail "the token reaches more than ${repo_slug}: $(echo "$repos" | wc -l) repositories"
+  # A fine-grained token can always read public repositories, so those are
+  # listed too; what must never appear is any private repository, such as the
+  # Holdout Scenarios one.
+  if ! private=$(gh api --paginate user/repos --jq '.[] | select(.private) | .full_name' 2>&1); then
+    fail "cannot list the token's repositories: ${private}"
+  elif [ -n "$private" ]; then
+    fail "the token reaches private repositories: $(echo "$private" | tr '\n' ' ')"
   else
-    pass "the token reaches ${repo_slug} and nothing else"
+    public=$(gh api --paginate user/repos --jq '.[].full_name' 2>&1 | grep -vx "$repo_slug" | tr '\n' ' ')
+    pass "the token reaches no private repository (other public ones it can read: ${public:-none})"
   fi
 fi
 

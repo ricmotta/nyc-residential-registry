@@ -8,7 +8,7 @@ issues, PRs and docs. The conversation with the owner may be in another language
 ## Before you start
 
 Read the ticket, `GLOSSARY.md` and the ADRs in `docs/adr/` that touch your area.
-Use the glossary's terms.
+Use the glossary's terms. Technical acronyms and tools are explained in `docs/terms.md`.
 
 ## Checks
 
@@ -37,6 +37,7 @@ Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README
 - Every stored value carries its source and fetch date.
 - Collectors are idempotent and retry with backoff.
 - Unverified facts are marked "to confirm".
+- A PR that introduces a new technical term or acronym adds it to `docs/terms.md`.
 
 ## Delivery flow (ADR 0010)
 

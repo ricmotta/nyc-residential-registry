@@ -1,26 +1,29 @@
 {
   // Coding sessions run in this container (ADR 0011). It mounts only this
   // repository: no host Docker socket, no privileged mode, no host home,
-  // no host credentials. Run .devcontainer/verify-isolation.sh after start.
+  // no host credentials. Start it with the devcontainer CLI (see README) and
+  // run .devcontainer/verify-isolation.sh before any coding session.
   "name": "nyc-registry-coding",
   "build": { "dockerfile": "Dockerfile" },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/nyc-residential-registry,type=bind",
   "workspaceFolder": "/workspaces/nyc-residential-registry",
   "mounts": [
     // Claude Code login and settings live in a Docker volume, not on the host.
     "source=nyc-registry-claude-config,target=/home/vscode/.claude,type=volume"
   ],
+  // Docker Desktop resolves host.docker.internal on its own; Linux Docker Engine needs this.
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     // Keep the Linux virtualenv out of the mounted repository.
     "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venv",
-    // The local environment runs on the host (docker compose).
-    "POSTGRES_HOST": "host.docker.internal",
-    "S3_ENDPOINT_URL": "http://host.docker.internal:8333",
-    "AIRFLOW_URL": "http://host.docker.internal:8080"
+    // Every bash, interactive or not, derives the service endpoints from .env.
+    "BASH_ENV": "/workspaces/nyc-residential-registry/.devcontainer/container-env.sh"
   },
   "remoteEnv": {
-    // Fine-grained token scoped to this repository only (#29).
-    "GH_TOKEN": "${localEnv:GH_TOKEN}",
+    // Fine-grained token scoped to this repository only (#29). A dedicated host
+    // variable, so a broader GH_TOKEN on the host is never passed in by mistake.
+    "GH_TOKEN": "${localEnv:NYC_REGISTRY_GH_TOKEN}",
     "SSH_AUTH_SOCK": ""
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh"

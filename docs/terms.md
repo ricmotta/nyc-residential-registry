@@ -56,6 +56,8 @@ When a pull request introduces a new technical term, add it here in the same pul
 
 **dbt seed**: a small CSV file kept in Git that dbt loads as a table. We use seeds for Owner Decisions and for settings such as source priority, Lineage Groups and refresh cadence.
 
+**dbt contract**: a declaration, in a dbt model's YAML file, of each column's name and type. When it is enforced, `dbt build` fails if the table it builds does not match, so a renamed column is caught at once.
+
 **Elementary**: a dbt add-on that watches data over time (volumes, freshness, test history) and reports anomalies.
 
 **Content hash**: a short fingerprint computed from a file's bytes; the same content always gives the same hash, so we can tell when a Fetch brought nothing new.
@@ -119,6 +121,8 @@ When a pull request introduces a new technical term, add it here in the same pul
 **gh**: GitHub's command-line tool, used for issues, pull requests and CI from the terminal.
 
 **Fixture**: a saved, real example (such as a recorded web response) that tests use instead of calling the real Source. Not the same as a Holdout Scenario (see GLOSSARY).
+
+**snake_case**: writing names in lowercase with words separated by `_`, such as `borough_name`.
 
 **mypy**: checks that the Python code's types are consistent.
 

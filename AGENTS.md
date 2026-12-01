@@ -37,6 +37,8 @@ Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README
 - Every stored value carries its source and fetch date.
 - Collectors are idempotent and retry with backoff.
 - Unverified facts are marked "to confirm".
+- Column names: Bronze keeps each Source's own field names; Silver and Gold use descriptive snake_case names, the same name for the same concept across models (for example `nta_code`, `borough_name`).
+- Every stable surface and every Gold model has an enforced dbt contract (ADR 0010); internal Silver models need not.
 - A PR that introduces a new technical term or acronym adds it to `docs/terms.md`.
 
 ## Delivery flow (ADR 0010)

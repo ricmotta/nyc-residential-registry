@@ -110,5 +110,4 @@ Phase 1: local infrastructure and one official Source end to end. See the [Phase
 - Plan: [`docs/project-plan.md`](docs/project-plan.md)
 - Sources: [`docs/source-catalog.md`](docs/source-catalog.md)
 - Decisions: [`docs/adr/`](docs/adr/)
-- Glossary: [`GLOSSARY.md`](GLOSSARY.md) (domain terms)
-- Technical terms: [`docs/terms.md`](docs/terms.md) (acronyms and tools, in plain words)
+- Glossary: [`GLOSSARY.md`](GLOSSARY.md) (domain terms, NYC data and maps)

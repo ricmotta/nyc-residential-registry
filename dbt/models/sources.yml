@@ -1,0 +1,77 @@
+version: 2
+
+# Tables written by the Python pipeline (src/nyc_registry/warehouse.py), not by dbt.
+sources:
+  - name: bronze
+    schema: "{{ env_var('SCHEMA_PREFIX', '') }}bronze"
+    description: Bronze metadata. Append-only; the bytes of each Fetch live in object storage.
+    tables:
+      - name: fetch
+        description: One row per Fetch, even when the content equals the previous Fetch (ADR 0001).
+        columns:
+          - name: fetch_id
+            description: ID of the Fetch.
+          - name: source_id
+            description: The Source, as in the Source Registry (src/nyc_registry/sources.toml).
+          - name: run_id
+            description: The pipeline run that made the Fetch.
+          - name: url
+            description: Requested URL, without query parameters.
+          - name: request_params
+            description: Query parameters of the request (secrets such as app tokens are never stored).
+          - name: fetched_at
+            description: When the request was sent.
+          - name: http_status
+            description: HTTP status of the response.
+          - name: content_sha256
+            description: SHA-256 of the response body.
+          - name: content_length
+            description: Size of the response body in bytes.
+          - name: content_type
+            description: Content-Type header of the response.
+          - name: object_key
+            description: Key of the object holding the body, in the Bronze bucket (content-addressed).
+          - name: etag
+            description: ETag header of the response, when present.
+          - name: last_modified
+            description: Last-Modified header of the response, when present.
+          - name: collector_version
+            description: Version of the collector that made the Fetch.
+
+  - name: observability
+    schema: "{{ env_var('SCHEMA_PREFIX', '') }}observability"
+    tables:
+      - name: pipeline_runs
+        description: One row per pipeline run and Source.
+        columns:
+          - name: run_id
+          - name: source_id
+          - name: started_at
+          - name: ended_at
+          - name: collected
+            description: Whether the run collected the Source, or only rebuilt Silver from Bronze because it was not due.
+          - name: items_fetched
+            description: Fetches recorded.
+          - name: items_new
+            description: Fetches whose content differs from the previous Fetch of the same request.
+          - name: items_unchanged
+            description: Fetches whose content hash equals the previous Fetch of the same request.
+          - name: status
+            description: running, succeeded or failed.
+          - name: error
+            description: The error, when the run failed.
+
+  - name: silver
+    schema: "{{ env_var('SCHEMA_PREFIX', '') }}silver"
+    tables:
+      - name: nta_2020
+        description: 2020 NTA polygons, loaded by the pipeline from the latest Bronze Fetch of Source nta_2020.
+        columns:
+          - name: nta_code
+            data_tests: [unique, not_null]
+          - name: nta_name
+          - name: borough_name
+          - name: geometry
+          - name: source_id
+          - name: fetch_id
+          - name: fetched_at

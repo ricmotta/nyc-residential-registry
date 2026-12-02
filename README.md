@@ -62,10 +62,34 @@ It creates the Bronze bucket on first run.
 Airflow keeps its own metadata in a separate database (`airflow`) on the same server.
 Ports and credentials come from `.env`.
 
+### Pipeline
+
+One command runs the whole pipeline (ADR 0010):
+
+```sh
+uv run python -m nyc_registry.pipeline
+```
+
+It collects every `approved` Source in the Source Registry (`src/nyc_registry/sources.toml`)
+that is due under its refresh cadence, rebuilds Silver from Bronze, then runs `dbt deps` and
+`dbt build`. It exits non-zero if any step fails; logs are JSON lines on stderr, with the
+Source and run id. A run that finds nothing due fetches nothing and only rebuilds.
+
+Where things land:
+
+| What | Where |
+|---|---|
+| Fetch bytes (the original response) | Bronze bucket, key `<source_id>/sha256/<content hash>` |
+| Fetch metadata (one row per Fetch) | `bronze.fetch` |
+| One row per run and Source | `observability.pipeline_runs` |
+| 2020 NTA polygons | `silver.nta_2020` (loaded by Python), exposed by the dbt model `silver.scope_nta` |
+
+`bronze.fetch` rejects UPDATE, DELETE and TRUNCATE with a trigger: Bronze is append-only.
+
 ### dbt
 
-The dbt project lives in `dbt/` and reads its connection from the same environment
-variables. Load `.env` into your shell first (for example `set -a; . ./.env; set +a`
+The dbt project lives in `dbt/` and reads its connection, and the scope
+(`SCOPE_NTA_CODES`), from the same environment variables. Load `.env` into your shell first (for example `set -a; . ./.env; set +a`
 in a POSIX shell), then:
 
 ```sh

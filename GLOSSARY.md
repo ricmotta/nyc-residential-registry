@@ -22,6 +22,14 @@ _Avoid_: License, permission
 One attempt to collect one item from a Source at a point in time. A Fetch is recorded even when the content is identical to the previous one, so it proves the data was still current on that date.
 _Avoid_: Download, pull, scrape
 
+**Source Registry**:
+The versioned list of every Source the pipeline knows (`src/nyc_registry/sources.toml`): its Publisher, Terms Status, collection ladder step with the reason no lower step works, and refresh cadence. The pipeline refuses to collect a Source the registry does not list as `approved`.
+_Avoid_: Source config, source list
+
+**Pipeline Run**:
+One execution of the pipeline. It records one row per Source in `pipeline_runs`: when it started and ended, how many Fetches it made, how many had new or unchanged content, its status and its error.
+_Avoid_: Job, execution, batch
+
 ### NYC data
 
 **BBL (Borough, Block, Lot)**:
@@ -76,6 +84,9 @@ The outline of a building as seen from above, drawn as a polygon on a map. The c
 
 **Geometry**:
 A shape stored in the database: a point, a line or a polygon.
+
+**GeoJSON**:
+A text format for geometries and their attributes, used by the Socrata API, for example for the NTA polygons.
 
 **PostGIS**:
 An add-on (extension) for the PostgreSQL database that lets it store and query geometries, for example "which NTA contains this point?".

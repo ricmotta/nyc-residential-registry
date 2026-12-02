@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: scope_nta
+    description: >
+      The 2020 NTA polygons that define the project scope (ADR 0009), one row per NTA in
+      SCOPE_NTA_CODES. A stable surface (ADR 0010): Holdout Scenarios read it, so its
+      columns are fixed by an enforced contract.
+    config:
+      materialized: table
+      contract:
+        enforced: true
+    columns:
+      - name: nta_code
+        description: The 2020 NTA code, for example MN0701.
+        data_type: text
+        constraints:
+          - type: not_null
+          - type: primary_key
+        data_tests: [unique, not_null]
+      - name: nta_name
+        description: The NTA's name, as published by DCP.
+        data_type: text
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+      - name: borough_name
+        description: The borough the NTA lies in, for example Manhattan.
+        data_type: text
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+      - name: geometry
+        description: The NTA polygon, a MultiPolygon in SRID 4326 (latitude and longitude).
+        data_type: geometry(MultiPolygon, 4326)
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+      - name: source_id
+        description: The Source of the polygon (nta_2020).
+        data_type: text
+        constraints:
+          - type: not_null
+      - name: fetched_at
+        description: When the Fetch that carried the polygon was made.
+        data_type: timestamptz
+        constraints:
+          - type: not_null

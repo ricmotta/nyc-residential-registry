@@ -8,7 +8,7 @@ issues, PRs and docs. The conversation with the owner may be in another language
 ## Before you start
 
 Read the ticket, `GLOSSARY.md` and the ADRs in `docs/adr/` that touch your area.
-Use the glossary's terms. Technical acronyms and tools are explained in `docs/terms.md`.
+Use the glossary's terms.
 
 ## Checks
 
@@ -39,7 +39,7 @@ Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README
 - Unverified facts are marked "to confirm".
 - Column names: Bronze keeps each Source's own field names; Silver and Gold use descriptive snake_case names, the same name for the same concept across models (for example `nta_code`, `borough_name`).
 - Every stable surface and every Gold model has an enforced dbt contract (ADR 0010); internal Silver models need not.
-- A PR that introduces a new technical term or acronym adds it to `docs/terms.md`.
+- A PR that introduces a new domain term or NYC data acronym adds it to `GLOSSARY.md`.
 
 ## Delivery flow (ADR 0010)
 

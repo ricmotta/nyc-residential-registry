@@ -22,6 +22,67 @@ _Avoid_: License, permission
 One attempt to collect one item from a Source at a point in time. A Fetch is recorded even when the content is identical to the previous one, so it proves the data was still current on that date.
 _Avoid_: Download, pull, scrape
 
+### NYC data
+
+**BBL (Borough, Block, Lot)**:
+The city's ten-digit ID for a Tax Lot: one digit for the borough, five for the block, four for the lot. In a condominium, the whole building has a billing BBL and each condo Unit has its own unit BBL.
+
+**BIN (Building Identification Number)**:
+The city's seven-digit ID for a single building. One Tax Lot can hold several BINs.
+
+**BYTES of the Big Apple**:
+DCP's download page for its datasets, such as PLUTO, MapPLUTO and PAD.
+
+**DCP (Department of City Planning)**:
+The city agency that publishes PLUTO, PAD and the NTAs.
+
+**DOB (Department of Buildings)**:
+The city agency that issues building permits; its job filings tell us when a building changed.
+
+**DOF (Department of Finance)**:
+The city agency that assesses property taxes and keeps the tax lot and condo records.
+
+**Geosupport, Geoclient**:
+DCP's tools that turn an address into its BBL, BIN and location; Geoclient is the web API version.
+
+**HPD (Department of Housing Preservation and Development)**:
+The city agency for housing; it publishes data on residential buildings and their registrations.
+
+**LPC (Landmarks Preservation Commission)**:
+The city agency that designates landmark buildings and historic districts.
+
+**MapPLUTO**:
+PLUTO plus the shape of each Tax Lot on the map.
+
+**NTA (Neighborhood Tabulation Area)**:
+An official set of neighborhood-sized areas drawn by DCP for statistics. We use the 2020 version to define our scope: MN0701, MN0702 and MN0703 (Upper West Side) and QN0201 (Long Island City) (ADR 0009).
+
+**NYC Open Data**:
+The city's public data portal. It runs on Socrata, which gives each dataset an ID such as `9nt8-h7nd` (the 2020 NTAs) and an API to download it.
+
+**OTI (Office of Technology and Innovation)**:
+The city's technology agency (formerly DoITT); it publishes the Building Footprints dataset.
+
+**PAD (Property Address Directory)**:
+DCP's dataset of address ranges for each street segment and the BBL and BIN they belong to. We use it to match an address to a Building.
+
+**PLUTO (Primary Land Use Tax Lot Output)**:
+DCP's dataset with one row per Tax Lot: floors, units, year built, area, land use and more.
+
+### Maps
+
+**Footprint**:
+The outline of a building as seen from above, drawn as a polygon on a map. The city's Building Footprints dataset has one per BIN.
+
+**Geometry**:
+A shape stored in the database: a point, a line or a polygon.
+
+**PostGIS**:
+An add-on (extension) for the PostgreSQL database that lets it store and query geometries, for example "which NTA contains this point?".
+
+**SRID (Spatial Reference ID)**:
+The number that says which coordinate system a geometry uses. SRID 4326 is plain latitude and longitude, as in GPS. Geometries with different SRIDs must be converted before they can be compared.
+
 ### Property
 
 **Tax Lot**:

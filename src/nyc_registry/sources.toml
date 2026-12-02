@@ -1,0 +1,39 @@
+# Source Registry: every Source the pipeline knows, versioned in Git.
+#
+# The pipeline reads this file and refuses to collect a Source whose terms_status is not
+# "approved". Terms Status is the owner's decision (AGENTS.md, ADR 0010): it mirrors
+# docs/source-catalog.md, a test keeps the two in step, and a change to it is never
+# merged without the owner.
+#
+# Fields:
+#   id                    stable key, used in Bronze object keys and table rows
+#   name                  the Source's name, as in docs/source-catalog.md
+#   catalog_section       the heading of its entry in docs/source-catalog.md
+#   publisher             the agency or company that publishes it
+#   terms_status          approved | pending | blocked (only the owner sets approved)
+#   ladder_step           collection ladder step, 1 to 4 (ADR 0006)
+#   ladder_note           why not a lower step
+#   refresh_cadence_days  how often a Fetch is due
+#   socrata_dataset       the NYC Open Data dataset ID, for Socrata Sources
+
+[[source]]
+id = "pluto"
+name = "PLUTO (Primary Land Use Tax Lot Output)"
+catalog_section = "PLUTO"
+publisher = "DCP"
+terms_status = "approved"
+ladder_step = 1
+ladder_note = "Step 1 is the lowest step: the official Socrata API of NYC Open Data."
+refresh_cadence_days = 30  # quarterly major and monthly minor releases (to confirm)
+socrata_dataset = "64uk-42ks"
+
+[[source]]
+id = "nta_2020"
+name = "2020 Neighborhood Tabulation Areas (NTAs)"
+catalog_section = "2020 Neighborhood Tabulation Areas (NTAs)"
+publisher = "DCP"
+terms_status = "approved"
+ladder_step = 1
+ladder_note = "Step 1 is the lowest step: the official Socrata API of NYC Open Data."
+refresh_cadence_days = 90  # revised with each census; a quarterly check is cheap (to confirm)
+socrata_dataset = "9nt8-h7nd"

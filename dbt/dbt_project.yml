@@ -12,6 +12,9 @@ target-path: target
 clean-targets: ["target", "dbt_packages"]
 
 models:
+  nyc_registry:
+    silver:
+      +schema: silver
   elementary:
     +schema: elementary
 

@@ -24,6 +24,21 @@ jobs:
       - name: Install Python and dependencies
         run: uv sync --locked
 
+      # The end-to-end tests run against the same PostgreSQL + PostGIS and SeaweedFS
+      # containers as the local environment. No test calls a real Source (ADR 0007).
+      - name: Start PostgreSQL and SeaweedFS
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait postgres seaweedfs
+          for attempt in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8333/ || true)
+            if [ "$code" != "000" ]; then echo "S3 API answered $code"; exit 0; fi
+            sleep 2
+          done
+          echo "SeaweedFS S3 API did not start" >&2
+          docker compose logs seaweedfs
+          exit 1
+
       - name: Lint
         run: uv run ruff check .
 
@@ -35,3 +50,7 @@ jobs:
 
       - name: Tests
         run: uv run pytest
+
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs postgres seaweedfs

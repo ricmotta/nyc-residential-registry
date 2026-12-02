@@ -8,7 +8,7 @@ We want agents to take a ticket from spec to a ready pull request with as little
 
 ## Target
 
-Reach Level 3 first. Move towards Level 4 later and only per category of change, starting with low-risk ones such as documentation and refactors covered by tests. Auto-merge is considered only after 20 consecutive logged pull requests with `agreed = yes` (see the agreement log below).
+Reach Level 3 first. Move towards Level 4 later and only per category of change, starting with low-risk ones such as documentation and refactors covered by tests. Auto-merge is considered only after 20 consecutive logged pull requests with `agreed = yes` (see the agreement log below). Pull requests that change `.github/` (CI and workflows) are never auto-merged: they can change the gate itself, so the owner always reviews them, and the pull request says so at the top of its body.
 
 Always the owner's, at every level: Terms Status (`docs/source-catalog.md`), Owner Decisions (dbt seeds, including Review Queue decisions) and ADRs.
 

@@ -25,7 +25,7 @@ CI runs all four on every pull request and never calls a real data Source. Add n
 
 Enable the pre-push hook once per clone with `git config core.hooksPath .githooks`. `.githooks/pre-push` runs the same four checks and blocks the push on the first failure (ADR 0010). It falls back to `python -m uv` (or `python3 -m uv`) when `uv` is not on PATH. CI stays the final gate; when a check is added here, add it to the hook and to CI too.
 
-Local environment (Docker, see README): `docker compose up -d`, then `uv run python -m nyc_registry.smoke` must exit 0. Settings always come from environment variables (`.env`, copied from `.env.example`); never hard-code endpoints or credentials, and reach object storage only through the S3 API (ADR 0002).
+Local environment (Docker, see README): `docker compose up -d`, then `uv run python -m nyc_registry.smoke` must exit 0. Settings always come from environment variables (`.env`, copied from `.env.example`); never hard-code credentials. Endpoints come from settings too; a default in code is allowed only for a public, official URL (for example `https://data.cityofnewyork.us`), never for credentials. Reach object storage only through the S3 API (ADR 0002).
 
 Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README). Run `bash .devcontainer/verify-isolation.sh` there first; if it fails, stop and report it instead of working outside the container. `gh` and `git` use only the scoped token (`NYC_REGISTRY_GH_TOKEN` on the host, `GH_TOKEN` inside); never ask for or fall back to the owner's login. Evaluator and scenario-author sessions run on the host.
 
@@ -47,6 +47,7 @@ Coding sessions run in the dev container (`.devcontainer/`, ADR 0011, see README
 - Before opening a pull request, run the checks and self-review with the `mattpocock-skills:code-review` skill; put a one-line self-review summary in the PR body.
 - After a failing Holdout Report, fix on the same branch using only the report lines, with at most 2 fix attempts. If it still fails, stop, label the ticket `ready-for-human` and comment what you tried.
 - Changes to Terms Status, Owner Decisions or ADRs are never merged without the owner.
+- A pull request that changes anything under `.github/` (CI, workflows) says so at the top of its body. Never weaken or skip a check to make a pull request pass; the owner always reviews these changes (ADR 0010).
 
 ## Never
 
